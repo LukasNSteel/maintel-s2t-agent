@@ -63,7 +63,7 @@ The SQL warehouse stays on **Google Drive** (too large for GitHub). This repo ha
 Or from Colab after mounting Drive:
 
 ```bash
-git clone https://github.com/YOUR_USER/maintel-s2t-agent.git /content/drive/MyDrive/S2T/maintel-s2t-agent
+git clone https://github.com/LukasNSteel/maintel-s2t-agent.git /content/drive/MyDrive/S2T/maintel-s2t-agent
 pip install sentence-transformers qdrant-client tqdm
 SQL_ROOT=/content/drive/MyDrive/S2T/MaintelSynapseDB \
 EMBEDDING_MODEL=BAAI/bge-large-en-v1.5 \
