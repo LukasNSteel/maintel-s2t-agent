@@ -111,9 +111,12 @@ def chunk_text(text: str, size: int, overlap: int) -> list[tuple[str, int]]:
 
 
 def build_records(root: Path) -> list[dict]:
+    from tqdm.auto import tqdm
+
     records: list[dict] = []
     files = sorted(root.rglob("*.sql"))
-    for fp in files:
+    print(f"Found {len(files)} .sql files — chunking (Drive can be slow)...", flush=True)
+    for fp in tqdm(files, desc="Chunking SQL files"):
         text = fp.read_text(encoding="utf-8", errors="replace")
         parsed = parse_header(text)
         if not parsed:
