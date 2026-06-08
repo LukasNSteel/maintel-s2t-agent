@@ -154,7 +154,14 @@ def main() -> None:
     from tqdm.auto import tqdm
 
     if not QDRANT_URL or not QDRANT_API_KEY:
-        raise SystemExit("Set QDRANT_URL and QDRANT_API_KEY (env or Colab secrets)")
+        raise SystemExit(
+            "Set QDRANT_URL and QDRANT_API_KEY.\n"
+            "In Colab: load secrets in the NOTEBOOK cell (not inside !python), e.g.\n"
+            "  from google.colab import userdata\n"
+            "  os.environ['QDRANT_URL'] = userdata.get('QDRANT_URL')\n"
+            "  os.environ['QDRANT_API_KEY'] = userdata.get('QDRANT_API_KEY')\n"
+            "Then run: !python scripts/colab_embed_to_qdrant.py"
+        )
 
     root = Path(DRIVE_SQL_ROOT)
     if not root.exists():
