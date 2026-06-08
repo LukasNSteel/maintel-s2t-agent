@@ -1,0 +1,29 @@
+[project]
+name = "s2t-agent"
+version = "0.1.0"
+description = "Source-to-target lineage agent for MaintelSynapseDB (GraphRAG + Excel)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic>=0.40.0",
+    "kuzu>=0.7.0",
+    "qdrant-client>=1.12.0",
+    "sentence-transformers>=3.3.0",
+    "openpyxl>=3.1.5",
+    "sqlglot>=26.0.0",
+    "typer>=0.15.0",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.6.0",
+    "rich>=13.9.0",
+    "tqdm>=4.67.0",
+]
+
+[project.scripts]
+s2t = "s2t_agent.cli:app"
+
+[build-system]
+requires = ["setuptools>=75.0.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
