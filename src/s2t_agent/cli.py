@@ -12,6 +12,7 @@ from rich.table import Table
 from s2t_agent.agent.graph_rag import S2TAgent
 from s2t_agent.config import settings
 from s2t_agent.graph.kuzu_builder import KuzuLineageGraph
+from s2t_agent.cargowise_ingest import ingest_cargowise_to_graph
 from s2t_agent.ingest import ingest_all, ingest_sql_to_graph, ingest_sql_to_qdrant
 from s2t_agent.output.excel_writer import append_rows, create_template, write_rows
 from s2t_agent.vector.qdrant_indexer import QdrantIndexer
@@ -57,6 +58,30 @@ def ingest(
             with_column_mappings=with_columns,
         )
 
+    console.print_json(json.dumps(stats, indent=2))
+
+
+@app.command("ingest-cargowise")
+def ingest_cargowise(
+    cargowise_root: Path = typer.Option(None, help="CargoWise source SQL directory"),
+    excel: Path = typer.Option(None, help="CargoWise S2T Excel workbook"),
+) -> None:
+    """Parse CargoWise source SQL + S2T Excel and merge into the Kuzu graph."""
+    cw_root = (cargowise_root or settings.cargowise_root).resolve()
+    excel_path = (excel or settings.cargowise_excel_path).resolve()
+    if not cw_root.exists():
+        console.print(f"[red]CargoWise root not found:[/red] {cw_root}")
+        raise typer.Exit(1)
+    if not excel_path.exists():
+        console.print(f"[red]Excel workbook not found:[/red] {excel_path}")
+        raise typer.Exit(1)
+
+    stats = ingest_cargowise_to_graph(
+        cw_root,
+        excel_path,
+        settings.kuzu_db_path.resolve(),
+        sql_root=settings.sql_root.resolve(),
+    )
     console.print_json(json.dumps(stats, indent=2))
 
 

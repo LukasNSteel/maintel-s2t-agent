@@ -21,6 +21,11 @@ class Settings(BaseSettings):
     qdrant_api_key: str = ""
     qdrant_collection: str = "s2t_sql_chunks"
     sql_root: Path = Path("../MaintelSynapseDB")
+    cargowise_root: Path = Path("../CargoWise")
+    cargowise_excel_path: Path = Path(
+        "../CargoWise to Maintel AirAndOcean Business Vault - Source to Target.xlsx"
+    )
+    cargowise_database: str = "OdysseyMFILVE_UserRepository"
     kuzu_db_path: Path = Path("./data/lineage.kuzu")
     excel_output_path: Path = Path("./output/s2t_mapping.xlsx")
     embedding_model: str = "all-MiniLM-L6-v2"

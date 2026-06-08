@@ -97,6 +97,50 @@ class KuzuLineageGraph:
         self._from_source_seen: set[str] = set()
         self._init_schema()
 
+    def warm_caches(self) -> None:
+        """Load existing node and relationship keys so additive ingest can merge safely."""
+        for label, cache, field in (
+            ("SqlObject", self._objects_seen, "id"),
+            ("SqlColumn", self._columns_seen, "id"),
+            ("Layer", self._layers_seen, "name"),
+            ("SourceSystem", self._sources_seen, "name"),
+        ):
+            result = self.conn.execute(f"MATCH (n:{label}) RETURN n.{field}")
+            while result.has_next():
+                cache.add(result.get_next()[0])
+
+        result = self.conn.execute("MATCH (o:SqlObject)-[:HAS_COLUMN]->(c:SqlColumn) RETURN o.id, c.id")
+        while result.has_next():
+            oid, cid = result.get_next()
+            self._has_column_seen.add(f"{oid}|{cid}")
+
+        res = self.conn.execute("MATCH (t:SqlObject)-[r:READS_FROM]->(s:SqlObject) RETURN t.id, s.id, r.via_procedure")
+        while res.has_next():
+            t_id, s_id, proc = res.get_next()
+            self._reads_seen.add(f"R|{t_id}|{s_id}|{proc or ''}")
+
+        res = self.conn.execute("MATCH (s:SqlObject)-[r:WRITES_TO]->(t:SqlObject) RETURN s.id, t.id, r.via_procedure")
+        while res.has_next():
+            s_id, t_id, proc = res.get_next()
+            self._writes_seen.add(f"W|{s_id}|{t_id}|{proc or ''}")
+
+        res = self.conn.execute(
+            "MATCH (tc:SqlColumn)-[r:DERIVES_FROM]->(sc:SqlColumn) RETURN tc.id, sc.id, r.via_procedure"
+        )
+        while res.has_next():
+            tc, sc, proc = res.get_next()
+            self._derives_seen.add(f"{tc}|{sc}|{proc or ''}")
+
+        res = self.conn.execute("MATCH (o:SqlObject)-[:IN_LAYER]->(l:Layer) RETURN o.id, l.name")
+        while res.has_next():
+            oid, layer = res.get_next()
+            self._in_layer_seen.add(f"{oid}|{layer}")
+
+        res = self.conn.execute("MATCH (o:SqlObject)-[:FROM_SOURCE]->(s:SourceSystem) RETURN o.id, s.name")
+        while res.has_next():
+            oid, src = res.get_next()
+            self._from_source_seen.add(f"{oid}|{src}")
+
     def _init_schema(self) -> None:
         for statement in SCHEMA_DDL.strip().split(";"):
             statement = statement.strip()
@@ -131,6 +175,13 @@ class KuzuLineageGraph:
         file_path: str = "",
     ) -> None:
         if oid in self._objects_seen:
+            return
+        existing = self.conn.execute(
+            "MATCH (o:SqlObject {id: $id}) RETURN o.id",
+            parameters={"id": oid},
+        )
+        if existing.has_next():
+            self._objects_seen.add(oid)
             return
         self.conn.execute(
             """

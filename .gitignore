@@ -1,6 +1,14 @@
 .venv/
 data/
-/output/
+output/
 __pycache__/
 *.egg-info/
 .env
+
+# Warehouse SQL / CargoWise scripts live on Google Drive — never commit
+*.sql
+*.txt
+MaintelSynapseDB/
+CargoWise/
+../MaintelSynapseDB/
+../CargoWise/
